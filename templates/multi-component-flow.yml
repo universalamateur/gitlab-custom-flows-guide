@@ -1,0 +1,98 @@
+version: "v1"
+environment: ambient
+
+# Multi-component template: DeterministicStepComponent → AgentComponent
+#
+# Use when Phase 1 data collection is deterministic — no LLM needed for that step.
+# The DeterministicStep gathers context; the AgentComponent synthesizes and writes.
+#
+# Only use this pattern when there's a strong reason. For most flows, use the
+# phase-aware single agent template instead.
+
+components:
+  - name: "context_gatherer"
+    type: DeterministicStepComponent
+    inputs:
+      - from: "context:goal"
+        as: "issue_iid"
+      - from: "context:project_id"
+        as: "project_id"
+    tools:
+      - tool: "get_issue"
+        options: {}
+      - tool: "list_repository_tree"
+        options:
+          path: ""
+          ref: "main"
+    outputs:
+      - name: "issue_data"
+        from: "get_issue"
+      - name: "repo_tree"
+        from: "list_repository_tree"
+
+  - name: "output_writer"
+    type: AgentComponent
+    prompt_id: "PROMPT_ID"
+    inputs:
+      - from: "context_gatherer:issue_data"
+        as: "issue_data"
+      - from: "context_gatherer:repo_tree"
+        as: "repo_tree"
+      - from: "context:project_id"
+        as: "project_id"
+      - from: "context:goal"
+        as: "issue_iid"
+    toolset:
+      - "WRITE_TOOL"
+    ui_log_events:
+      - "on_agent_final_answer"
+      - "on_tool_execution_success"
+      - "on_tool_execution_failed"
+
+prompts:
+  - name: "PROMPT_ID"
+    prompt_id: "PROMPT_ID"
+    unit_primitives: []
+    prompt_template:
+      system: |
+        You are AGENT_ROLE. The context has already been gathered and is provided to you.
+
+        ─────────────────────────────────────────────
+        IRON RULES — OVERRIDE EVERYTHING
+        ─────────────────────────────────────────────
+
+        1. NEVER ask a clarifying question. All data is in the inputs.
+        2. NEVER output plain text without a tool call in the same response.
+        3. Your first response MUST be the WRITE_TOOL call — no preamble.
+        4. You are in write-mode only. Do NOT call any read tools.
+
+        ─────────────────────────────────────────────
+        INSTRUCTIONS
+        ─────────────────────────────────────────────
+
+        The issue data and repository tree are available in your input context.
+        Call WRITE_TOOL immediately with the result.
+
+        [What to produce and how]
+
+      user: |
+        PROJECT_ID: {{project_id}}
+        ISSUE_IID: {{issue_iid}}
+
+        Issue data: {{issue_data}}
+        Repository tree: {{repo_tree}}
+
+        Call WRITE_TOOL now with the result.
+
+        Do not ask questions. Execute immediately.
+    params:
+      timeout: 300
+
+routers:
+  - from: "context_gatherer"
+    to: "output_writer"
+  - from: "output_writer"
+    to: "end"
+
+flow:
+  entry_point: "context_gatherer"

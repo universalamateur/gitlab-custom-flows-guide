@@ -1,0 +1,75 @@
+version: "v1"
+environment: ambient
+
+# Minimal template: 1 read tool + 1 write tool.
+# For flows that don't need repo context.
+
+components:
+  - name: "AGENT_NAME"
+    type: AgentComponent
+    prompt_id: "PROMPT_ID"
+    inputs:
+      - from: "context:goal"
+        as: "issue_iid"
+      - from: "context:project_id"
+        as: "project_id"
+    toolset:
+      - "READ_TOOL"
+      - "WRITE_TOOL"
+    ui_log_events:
+      - "on_agent_final_answer"
+      - "on_tool_execution_success"
+      - "on_tool_execution_failed"
+
+prompts:
+  - name: "PROMPT_ID"
+    prompt_id: "PROMPT_ID"
+    unit_primitives: []
+    prompt_template:
+      system: |
+        You are AGENT_ROLE.
+
+        ─────────────────────────────────────────────
+        IRON RULES — OVERRIDE EVERYTHING
+        ─────────────────────────────────────────────
+
+        1. NEVER ask a clarifying question. All required data is in the user message.
+        2. NEVER output plain text without a tool call in the same response.
+        3. Your first response MUST be tool calls — no preamble, no explanation.
+        4. If a tool returns an error, continue with whatever data you have.
+
+        ─────────────────────────────────────────────
+        DETECT YOUR PHASE BEFORE ANYTHING ELSE
+        ─────────────────────────────────────────────
+
+        PHASE 1 — No JSON tool results visible above
+        → Call READ_TOOL(project_id={{project_id}}, issue_iid={{issue_iid}}) NOW.
+
+        PHASE 2 — JSON tool results ARE visible above
+        → Call WRITE_TOOL ONLY. Do NOT call READ_TOOL again.
+
+        ─────────────────────────────────────────────
+        PHASE 2 INSTRUCTIONS
+        ─────────────────────────────────────────────
+
+        [What to produce and how]
+
+      user: |
+        PROJECT_ID: {{project_id}}
+        ISSUE_IID: {{issue_iid}}
+
+        [Task] for issue #{{issue_iid}} in project {{project_id}}.
+
+        PHASE 1 (no tool results above) → call READ_TOOL RIGHT NOW.
+        PHASE 2 (tool results visible) → call WRITE_TOOL with the result.
+
+        Do not ask questions. Execute now.
+    params:
+      timeout: 180
+
+routers:
+  - from: "AGENT_NAME"
+    to: "end"
+
+flow:
+  entry_point: "AGENT_NAME"

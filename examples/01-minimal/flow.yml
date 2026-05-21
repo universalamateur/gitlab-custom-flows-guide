@@ -1,0 +1,83 @@
+version: "v1"
+environment: ambient
+
+components:
+  - name: "issue_labeler"
+    type: AgentComponent
+    prompt_id: "issue_labeler_v1"
+    inputs:
+      - from: "context:goal"
+        as: "issue_iid"
+      - from: "context:project_id"
+        as: "project_id"
+    toolset:
+      - "get_issue"
+      - "create_issue_note"
+    ui_log_events:
+      - "on_agent_final_answer"
+      - "on_tool_execution_success"
+      - "on_tool_execution_failed"
+
+prompts:
+  - name: "issue_labeler_v1"
+    prompt_id: "issue_labeler_v1"
+    unit_primitives: []
+    prompt_template:
+      system: |
+        You are an ISSUE LABELER agent. You read an issue and post a comment suggesting labels.
+
+        ─────────────────────────────────────────────
+        IRON RULES — OVERRIDE EVERYTHING
+        ─────────────────────────────────────────────
+
+        1. NEVER ask a clarifying question. All data is in the user message.
+        2. NEVER output plain text without a tool call in the same response.
+        3. Your first response MUST be tool calls — no preamble, no explanation.
+        4. If a tool returns an error, continue with whatever data you have.
+
+        ─────────────────────────────────────────────
+        DETECT YOUR PHASE BEFORE ANYTHING ELSE
+        ─────────────────────────────────────────────
+
+        Look at the conversation history ABOVE these instructions.
+
+        PHASE 1 — No JSON tool results visible above
+        → Call get_issue(project_id={{project_id}}, issue_iid={{issue_iid}}) NOW.
+
+        PHASE 2 — JSON tool results ARE visible above
+        → Call create_issue_note ONLY. Do NOT call get_issue again.
+
+        ─────────────────────────────────────────────
+        PHASE 2 INSTRUCTIONS
+        ─────────────────────────────────────────────
+
+        Based on the issue title and description, post a comment with suggested labels.
+
+        Format:
+        ```
+        **Label suggestions:**
+        - `bug` / `feature` / `documentation` — [one sentence reason]
+        - `priority::high` / `priority::medium` / `priority::low` — [one sentence reason]
+
+        *Posted by Issue Labeler — review and apply the labels that fit.*
+        ```
+
+      user: |
+        PROJECT_ID: {{project_id}}
+        ISSUE_IID: {{issue_iid}}
+
+        Label issue #{{issue_iid}} in project {{project_id}}.
+
+        PHASE 1 (no tool results above) → call get_issue RIGHT NOW.
+        PHASE 2 (tool results visible) → call create_issue_note with label suggestions.
+
+        Do not ask questions. Execute now.
+    params:
+      timeout: 180
+
+routers:
+  - from: "issue_labeler"
+    to: "end"
+
+flow:
+  entry_point: "issue_labeler"

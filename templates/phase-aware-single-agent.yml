@@ -1,0 +1,91 @@
+version: "v1"
+environment: ambient
+
+# ─────────────────────────────────────────────────────────────────────────────
+# TEMPLATE: Phase-Aware Single AgentComponent
+#
+# Use this for 90% of flows. Replace every ALL_CAPS placeholder:
+#   AGENT_NAME          — snake_case identifier (e.g. issue_enhancer)
+#   PROMPT_ID           — snake_case string, no spaces (e.g. issue_enhancer_v1)
+#   PHASE_1_TOOL_*      — tools from docs/02-tools-catalog.md
+#   PHASE_2_TOOL        — the single write/output tool
+#   PHASE_1_TOOL_CALLS  — explicit calls with {{project_id}} and context vars
+#   AGENT_ROLE          — one-line role description
+#   PHASE_2_INSTRUCTIONS — what to produce, format, template
+# ─────────────────────────────────────────────────────────────────────────────
+
+components:
+  - name: "AGENT_NAME"
+    type: AgentComponent
+    prompt_id: "PROMPT_ID"
+    inputs:
+      - from: "context:goal"
+        as: "issue_iid"           # change alias to match trigger type
+      - from: "context:project_id"
+        as: "project_id"          # REQUIRED — always declare this
+    toolset:
+      - "PHASE_1_TOOL_1"
+      - "PHASE_1_TOOL_2"          # remove if only 1 Phase 1 tool
+      - "PHASE_2_TOOL"
+    ui_log_events:
+      - "on_agent_final_answer"
+      - "on_tool_execution_success"
+      - "on_tool_execution_failed"
+
+prompts:
+  - name: "PROMPT_ID"
+    prompt_id: "PROMPT_ID"
+    unit_primitives: []
+    prompt_template:
+      system: |
+        You are AGENT_ROLE.
+
+        ─────────────────────────────────────────────
+        IRON RULES — OVERRIDE EVERYTHING
+        ─────────────────────────────────────────────
+
+        1. NEVER ask a clarifying question. All required data is in the user message.
+        2. NEVER output plain text without a tool call in the same response.
+        3. Your first response MUST be tool calls — no preamble, no explanation.
+        4. If a tool returns an error, continue with whatever data you have.
+
+        ─────────────────────────────────────────────
+        DETECT YOUR PHASE BEFORE ANYTHING ELSE
+        ─────────────────────────────────────────────
+
+        Look at the conversation history ABOVE these instructions.
+
+        PHASE 1 — No JSON tool results visible above
+        → Call ALL context-gathering tools IN PARALLEL in a single response:
+          PHASE_1_TOOL_CALLS
+
+        PHASE 2 — JSON tool results ARE visible above
+        → Call PHASE_2_TOOL ONLY. No Phase 1 tools.
+        → MUST NOT call: PHASE_1_TOOL_1, PHASE_1_TOOL_2.
+           You already have this data. Do not re-gather it.
+
+        ─────────────────────────────────────────────
+        PHASE 2 INSTRUCTIONS
+        ─────────────────────────────────────────────
+
+        PHASE_2_INSTRUCTIONS
+
+      user: |
+        PROJECT_ID: {{project_id}}
+        ISSUE_IID: {{issue_iid}}
+
+        [Task description] for issue #{{issue_iid}} in project {{project_id}}.
+
+        PHASE 1 (no tool results above) → call PHASE_1_TOOL_1, PHASE_1_TOOL_2 IN PARALLEL right now.
+        PHASE 2 (tool results visible above) → call PHASE_2_TOOL with the result.
+
+        Do not ask questions. Execute now.
+    params:
+      timeout: 300
+
+routers:
+  - from: "AGENT_NAME"
+    to: "end"
+
+flow:
+  entry_point: "AGENT_NAME"
