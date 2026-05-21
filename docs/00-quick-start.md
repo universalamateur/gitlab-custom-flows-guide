@@ -119,3 +119,6 @@ Or via the UI: **Issues → assign** the service account user to the issue.
 | `agent asked a clarifying question` | Missing `project_id` input or weak rules | Add `context:project_id` input + add rule "NEVER ask questions" |
 | Flow doesn't trigger | Runner tag wrong | Must be `gitlab--duo` (double dash) |
 | Flow uses old version after edit | Config cached from default branch | Push edit to default branch and wait ~5 min for cache |
+
+---
+_Last verified: GitLab 19.0 / 2026-05-21. Tool names change between minor versions — re-verify against [`built_in_tool_definitions.rb`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/lib/ai/catalog/built_in_tool_definitions.rb) before relying on `docs/02-tools-catalog.md`._

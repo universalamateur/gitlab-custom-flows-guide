@@ -128,3 +128,6 @@ Before 18.10, only instance admins could enable flows. From 18.10, Owners of top
 ### 20. Disabled flows stay visible (non-executable)
 
 Disabling a flow moves it to the "Managed" tab but doesn't delete it or make it invisible to group members. "Cannot convert public flow to private after it has been enabled" — once public+enabled, it stays public.
+
+---
+_Last verified: GitLab 19.0 / 2026-05-21. Tool names change between minor versions — re-verify against [`built_in_tool_definitions.rb`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/lib/ai/catalog/built_in_tool_definitions.rb) before relying on `docs/02-tools-catalog.md`._

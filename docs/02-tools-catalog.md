@@ -197,3 +197,6 @@ All tools verified against the source. Tool names are case-sensitive — use exa
 | `read_file` | Reading files in the **executor workspace** (after checkout/write) |
 
 For flows that don't check out code, always use `get_repository_file`.
+
+---
+_Last verified: GitLab 19.0 / 2026-05-21. Tool names change between minor versions — re-verify against [`built_in_tool_definitions.rb`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/lib/ai/catalog/built_in_tool_definitions.rb) before relying on `docs/02-tools-catalog.md`._

@@ -132,3 +132,6 @@ Before declaring a flow ready:
 - Use a dedicated test project that won't confuse real users
 - Create 2-3 test issues: one minimal (single sentence), one rich (paragraph), one edge case (empty description)
 - After testing, restore original issue descriptions if they were modified by the flow
+
+---
+_Last verified: GitLab 19.0 / 2026-05-21. Tool names change between minor versions — re-verify against [`built_in_tool_definitions.rb`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/lib/ai/catalog/built_in_tool_definitions.rb) before relying on `docs/02-tools-catalog.md`._

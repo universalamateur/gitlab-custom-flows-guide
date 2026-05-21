@@ -13,6 +13,9 @@ environment: ambient
 #   AGENT_ROLE          — one-line role description
 #   PHASE_2_INSTRUCTIONS — what to produce, format, template
 # ─────────────────────────────────────────────────────────────────────────────
+# WARNING: Replace ALL ALL_CAPS tokens before uploading to AI Catalog.
+# For a complete working flow to copy without modification, use examples/01-minimal/flow.yml.
+# ─────────────────────────────────────────────────────────────────────────────
 
 components:
   - name: "AGENT_NAME"

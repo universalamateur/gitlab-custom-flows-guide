@@ -92,3 +92,6 @@ If using a custom image with SRT (Sandbox Runtime), you must include:
 ```dockerfile
 RUN npm install -g @anthropic-ai/sandbox-runtime@0.0.20
 ```
+
+---
+_Last verified: GitLab 19.0 / 2026-05-21. Tool names change between minor versions — re-verify against [`built_in_tool_definitions.rb`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/lib/ai/catalog/built_in_tool_definitions.rb) before relying on `docs/02-tools-catalog.md`._

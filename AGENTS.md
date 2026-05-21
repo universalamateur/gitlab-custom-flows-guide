@@ -88,7 +88,7 @@ Does the task require multi-turn reasoning or seeing tool results to decide next
 | `docs/02-tools-catalog.md` | All 80+ tools grouped by category |
 | `docs/03-phase-aware-prompting.md` | The phase-detection pattern with worked examples |
 | `docs/04-triggers.md` | All trigger types and exact `context:goal` formats |
-| `docs/08-gotchas.md` | 15 undocumented production failures and fixes |
+| `docs/08-gotchas.md` | 20 undocumented production failures and fixes |
 | `examples/02-issue-enhancer/flow.yml` | Proven working flow — copy as starting point |
 | `templates/phase-aware-single-agent.yml` | Blank template with phase detection wired |
 | `templates/minimal-flow.yml` | Simplest valid flow |
