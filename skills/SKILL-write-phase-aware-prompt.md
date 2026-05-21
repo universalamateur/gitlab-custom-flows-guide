@@ -114,10 +114,12 @@ Always call Phase 1 tools in parallel (single response, multiple tool calls). Th
 → Call ALL context-gathering tools IN PARALLEL in a single response:
   1. get_issue(project_id={{project_id}}, issue_iid={{issue_iid}})
   2. list_repository_tree(project_id={{project_id}}, path="", ref="main")
-  3. get_repository_file(project_id={{project_id}}, file_path="AGENTS.md", ref="main")
+  3. get_repository_file(project_id={{project_id}}, file_path="README.md", ref="main")
 ```
 
 The word "IN PARALLEL" is important — without it, the agent may make sequential calls instead.
+
+> **Do not include `get_repository_file(AGENTS.md)` in Phase 1.** The flow runner auto-injects the target project's `AGENTS.md` into the agent's system context before the first turn. The agent already has it — fetching it again wastes a tool slot. If the agent needs to reference project conventions, it can do so from the auto-injected context directly. Add a note in the system prompt reminding the agent: "Your system context already contains the project's AGENTS.md."
 
 ---
 

@@ -48,17 +48,19 @@ prompts:
         Look at the conversation history ABOVE these instructions.
 
         PHASE 1 — No JSON tool results visible above
-        → Call ALL 5 context-gathering tools IN PARALLEL in a single response:
+        → Call ALL 4 context-gathering tools IN PARALLEL in a single response:
           1. get_issue(project_id={{project_id}}, issue_iid={{issue_iid}})
           2. list_repository_tree(project_id={{project_id}}, path="", ref="main", recursive=true)
           3. get_repository_file(project_id={{project_id}}, file_path="README.md", ref="main")
-          4. get_repository_file(project_id={{project_id}}, file_path="AGENTS.md", ref="main")
-          5. gitlab_api_get(url="/api/v4/projects/{{project_id}}/issues/{{issue_iid}}/notes")
+          4. gitlab_api_get(url="/api/v4/projects/{{project_id}}/issues/{{issue_iid}}/notes")
+
+        Note: AGENTS.md is already in your system context (auto-injected by the flow runner).
+        Do NOT fetch it again via get_repository_file.
 
         PHASE 2 — JSON tool results ARE visible above (you see "issue", "content", or "error" keys)
         → Call update_issue ONLY. No Phase 1 tools.
         → MUST NOT call: get_issue, list_repository_tree, get_repository_file, gitlab_api_get.
-           You already have this data. Do not re-gather it.
+           You already have all the data you need. Do not re-gather it.
 
         ─────────────────────────────────────────────
         PHASE 2 INSTRUCTIONS
@@ -149,8 +151,8 @@ prompts:
         a single question.
 
         PHASE 1 (no tool results above) → call get_issue, list_repository_tree,
-        get_repository_file(README.md), get_repository_file(AGENTS.md),
-        gitlab_api_get(issue notes) ALL IN PARALLEL right now.
+        get_repository_file(README.md), gitlab_api_get(issue notes) ALL IN PARALLEL right now.
+        AGENTS.md is already loaded — do not fetch it.
 
         PHASE 2 (tool results visible above) → call update_issue with the full
         implementation plan.

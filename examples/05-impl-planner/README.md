@@ -6,7 +6,7 @@ Reads an issue, the full repository context, and all issue comments, then rewrit
 
 | Feature | Issue Enhancer (02) | Impl Planner (05) |
 |---|---|---|
-| Phase 1 tools | 4 (get_issue, tree, README, AGENTS.md) | 5 (+ issue comments via `gitlab_api_get`) |
+| Phase 1 tools | 4 (get_issue, tree, README, AGENTS.md) | 4 (get_issue, tree, README, issue comments) |
 | Tree listing | flat (`recursive` not set) | `recursive=true` for full path validation |
 | Error correction | No | Yes — identifies wrong paths, impossible constraints |
 | Comment ingestion | No | Yes — folds clarifications into the plan |
@@ -27,9 +27,10 @@ Single phase-aware `AgentComponent` with 2 phases:
 | `get_issue` | 1 | Read original issue title and description |
 | `list_repository_tree` | 1 | Full recursive repo structure for file path validation |
 | `get_repository_file` (README.md) | 1 | Project purpose and conventions |
-| `get_repository_file` (AGENTS.md) | 1 | Project-specific AI/coding conventions |
 | `gitlab_api_get` | 1 | Issue comments (clarifications, corrections) |
 | `update_issue` | 2 | Rewrite the issue description |
+
+> **AGENTS.md is not fetched explicitly.** The flow runner auto-injects the target project's `AGENTS.md` into the agent's system context before the first turn. Fetching it again via `get_repository_file` wastes a tool slot and duplicates data the agent already has.
 
 ## Trigger
 
@@ -41,7 +42,7 @@ Tested on a Flask e-commerce project with ~50 files:
 
 | Metric | Value |
 |---|---|
-| Tool calls | 11 (5 parallel Phase 1 + pagination + 1 Phase 2) |
+| Tool calls | 11 (4 parallel Phase 1 + pagination reads + 1 Phase 2) |
 | Duration | ~2 minutes |
 | Result | 6-step implementation plan with code snippets, test file, acceptance criteria |
 

@@ -18,7 +18,7 @@ Ask (or infer from context):
 2. **What does the flow write/produce?** (comment, updated description, new issue, MR, commit, …)
 3. **How is it triggered?** (assign, mention, pipeline event, MR ready)
 4. **How many logical steps?** (gather context → produce output = 2 steps)
-5. **Does it need to read repository files?** (AGENTS.md, README.md, source files)
+5. **Does it need to read repository files?** (README.md, source files — AGENTS.md is always injected automatically)
 
 ---
 
@@ -48,6 +48,8 @@ From `docs/02-tools-catalog.md`, select:
 - Reading a specific file: `get_repository_file`
 - Reading an MR: `get_merge_request`, `list_merge_request_diffs`
 - Reading vulnerabilities: `list_vulnerabilities`, `get_vulnerability_details`
+
+> **AGENTS.md is always in context — do not fetch it.** The flow runner auto-injects the target project's `AGENTS.md` into the agent's system context before any tool calls. Adding a `get_repository_file(AGENTS.md)` call wastes a parallel slot and gives the agent a duplicate it doesn't need. The agent already knows the project's coding conventions, intentional constraints, and file ownership from AGENTS.md before Phase 1 starts.
 
 **Phase 2 (write) tools** — pick exactly one per output:
 - Update issue description: `update_issue`

@@ -94,12 +94,13 @@ user: |
 Always call all context-gathering tools in a single response. This minimizes the number of turns and reduces the chance of mid-flow confusion.
 
 ```yaml
-PHASE 1 → Call ALL FOUR tools IN PARALLEL:
+PHASE 1 → Call ALL THREE tools IN PARALLEL:
   1. get_issue(project_id={{project_id}}, issue_iid={{issue_iid}})
   2. list_repository_tree(project_id={{project_id}}, path="", ref="main")
-  3. get_repository_file(project_id={{project_id}}, file_path="AGENTS.md", ref="main")
-  4. get_repository_file(project_id={{project_id}}, file_path="README.md", ref="main")
+  3. get_repository_file(project_id={{project_id}}, file_path="README.md", ref="main")
 ```
+
+> **AGENTS.md is already loaded — never fetch it in Phase 1.** The flow runner auto-injects the target project's `AGENTS.md` into the agent's system context before any tool call runs. The agent can reference project conventions, forbidden patterns, and file constraints from that auto-injected context without spending a tool slot on it.
 
 ## More than two phases
 
