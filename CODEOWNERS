@@ -1,0 +1,29 @@
+# CODEOWNERS — gitlab-custom-flows-guide
+#
+# Docs: https://docs.gitlab.com/user/project/codeowners/
+#
+# The patterns below protect the AI / DAP indirect-prompt-injection surface.
+# Any file listed here can change how every AI assistant and Duo flow in this
+# project behaves. Treat changes with the same rigor as a CI pipeline change.
+
+# --- Default owner --------------------------------------------------------
+*                                   @fsieverding
+
+# --- Indirect-prompt-injection surface ------------------------------------
+# Anything an LLM is instructed to read as authoritative context.
+AGENTS.md                           @fsieverding
+**/AGENTS.md                        @fsieverding
+/.gitlab/duo/                       @fsieverding
+/.gitlab/duo/agent-config.yml       @fsieverding
+/.gitlab/duo/chat-rules.md          @fsieverding
+/.gitlab/duo/mr-review-instructions.yaml  @fsieverding
+/.gitlab/duo/mcp.json               @fsieverding
+skills/                             @fsieverding
+
+# --- Flow definitions and templates ---------------------------------------
+examples/**/flow.yml                @fsieverding
+templates/*.yml                     @fsieverding
+
+# --- CODEOWNERS itself ----------------------------------------------------
+CODEOWNERS                          @fsieverding
+/.gitlab/CODEOWNERS                 @fsieverding

@@ -101,3 +101,28 @@ Does the task require multi-turn reasoning or seeing tool results to decide next
 - Do not tell the agent to "first do X, then do Y" without explicit phase detection — it will repeat X on every turn
 - Do not promise MCP credential injection works in the current flow runner — it is broken for most patterns (see `docs/06-mcp-integration.md`)
 - Do not deploy to AI Catalog without testing with `duo run` first
+
+## Repository layout
+
+```
+.
+├── AGENTS.md                              ← you are here (authoritative context)
+├── README.md                              ← human-facing entry point
+├── CODEOWNERS                             ← protects the prompt-injection surface
+├── .gitlab/duo/
+│   ├── agent-config.yml                   ← DAP executor: image + setup_script + cache
+│   ├── chat-rules.md                      ← Chat / agent / flow rules (not Code Review)
+│   └── mr-review-instructions.yaml        ← Code Review Flow rules, scoped by file pattern
+├── docs/                                  ← reference: schema, tools, prompting, triggers, gotchas
+├── examples/                              ← verified working flows
+├── templates/                             ← copy-paste YAML starting points
+└── skills/                                ← AI-assistant slash-commands
+```
+
+## Security: indirect-prompt-injection surface
+
+AGENTS.md, everything under `.gitlab/duo/`, and everything under `skills/` is read
+verbatim by AI agents as authoritative context. A change to any of these files can
+silently redirect every Chat session, Duo flow, and Code Review run in this project.
+Treat changes with the same review rigor as a CI pipeline change — `CODEOWNERS`
+enforces a required human approver on all of them.
