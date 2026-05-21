@@ -12,6 +12,14 @@ environment: ambient
 #   PHASE_1_TOOL_CALLS  — explicit calls with {{project_id}} and context vars
 #   AGENT_ROLE          — one-line role description
 #   PHASE_2_INSTRUCTIONS — what to produce, format, template
+#
+# TIP: Use recursive=true for list_repository_tree when you need to validate
+#      file paths or understand full project structure. Be aware this may add
+#      extra tool call turns on large repos (see docs/08-gotchas.md #21).
+#
+# TIP: The flow runner auto-loads the target project's AGENTS.md as system
+#      context. You can skip get_repository_file for AGENTS.md if you only
+#      need the agent to follow project conventions (see docs/08-gotchas.md #22).
 # ─────────────────────────────────────────────────────────────────────────────
 # WARNING: Replace ALL ALL_CAPS tokens before uploading to AI Catalog.
 # For a complete working flow to copy without modification, use examples/01-minimal/flow.yml.

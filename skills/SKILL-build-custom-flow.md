@@ -43,7 +43,8 @@ From `docs/02-tools-catalog.md`, select:
 
 **Phase 1 (read) tools** — pick only what's needed:
 - Reading an issue: `get_issue`
-- Reading repo structure: `list_repository_tree`
+- Reading issue comments: `gitlab_api_get` → `/api/v4/projects/:id/issues/:iid/notes`
+- Reading repo structure: `list_repository_tree` (use `recursive=true` when you need to validate file paths; see gotcha #21)
 - Reading a specific file: `get_repository_file`
 - Reading an MR: `get_merge_request`, `list_merge_request_diffs`
 - Reading vulnerabilities: `list_vulnerabilities`, `get_vulnerability_details`
@@ -171,6 +172,9 @@ Run through this checklist:
 **Issue read → issue update:**
 Tools: `get_issue` + `list_repository_tree` + `get_repository_file` → `update_issue`
 
+**Issue read + comments → issue update (full context):**
+Tools: `get_issue` + `list_repository_tree` + `get_repository_file` + `gitlab_api_get` → `update_issue`
+
 **Issue read → comment:**
 Tools: `get_issue` → `create_issue_note`
 
@@ -184,6 +188,8 @@ Tools: `get_vulnerability_details` + `get_repository_file` → `post_sast_fp_ana
 
 ## Reference examples
 
-- `examples/02-issue-enhancer/flow.yml` — proven 2-phase pattern
-- `examples/03-impl-enhancer/flow.yml` — extended with deep project understanding
+- `examples/01-minimal/flow.yml` — simplest working flow (2 tools)
+- `examples/02-issue-enhancer/flow.yml` — proven 2-phase pattern (4 tools)
+- `examples/03-impl-enhancer/flow.yml` — extended with deep project understanding (5 tools)
+- `examples/05-impl-planner/flow.yml` — error-correcting implementation planner with comment ingestion (5 tools)
 - `templates/phase-aware-single-agent.yml` — blank template to fill in

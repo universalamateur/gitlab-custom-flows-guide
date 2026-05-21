@@ -20,6 +20,8 @@ The simplest and most reliable trigger. Assign the service account user to any i
 
 **`context:goal`:** The IID of the issue or MR as a string — e.g. `"5"`.
 
+**`context:project_id`:** The numeric project ID as a string — e.g. `"77029787"`. All built-in tools accept both numeric IDs and URL-encoded paths, so this works transparently. See gotcha #20 in `docs/08-gotchas.md`.
+
 In your flow, always declare the input explicitly:
 
 ```yaml

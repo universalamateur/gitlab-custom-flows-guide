@@ -57,8 +57,9 @@ Omitting `context:project_id` is the #1 cause of agent confusion — the agent w
 ### Testing
 
 - Upload to AI Catalog by pasting from `version: "v1"` onwards (not the comment header)
-- Enable on the group, then trigger via assign/mention in the UI
+- Enable on the project or group, then trigger via assign/mention in the UI
 - View results in the job log: **Project → CI/CD → Pipelines → [triggered pipeline] → View job**
+- Debug using `[RunController] Tool completed: N` counts in the job log (see `skills/SKILL-debug-flow.md`)
 
 ## Component type decision tree
 
@@ -88,8 +89,9 @@ Does the task require multi-turn reasoning or seeing tool results to decide next
 | `docs/02-tools-catalog.md` | All 80+ tools grouped by category |
 | `docs/03-phase-aware-prompting.md` | The phase-detection pattern with worked examples |
 | `docs/04-triggers.md` | All trigger types and exact `context:goal` formats |
-| `docs/08-gotchas.md` | 20 undocumented production failures and fixes |
+| `docs/08-gotchas.md` | 24 undocumented production failures and fixes |
 | `examples/02-issue-enhancer/flow.yml` | Proven working flow — copy as starting point |
+| `examples/05-impl-planner/flow.yml` | Production-tested implementation planner with error correction |
 | `templates/phase-aware-single-agent.yml` | Blank template with phase detection wired |
 | `templates/minimal-flow.yml` | Simplest valid flow |
 

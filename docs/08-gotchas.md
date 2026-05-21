@@ -85,7 +85,7 @@ Cannot execute any mutation. `addWorkItemLink`, `workItemUpdate`, `vulnerability
 
 Any PAT that belongs to a bot user (`user.bot == true`) — including Project Access Tokens, Group-managed Service Accounts, and Composite Identity Service Accounts — is rejected with:
 
-```
+```text
 forbidden to access duo workflow
 ```
 
@@ -121,13 +121,33 @@ The `${CI_VARIABLE_NAME}` expansion that works in `.gitlab-ci.yml` does NOT work
 
 See `docs/06-mcp-integration.md` for the full MCP credential-injection situation.
 
-### 19. Flows can only be enabled at top-level groups
+### 19. Flows can be enabled at project or group level
 
-Before 18.10, only instance admins could enable flows. From 18.10, Owners of top-level groups can enable flows for their group. Subgroup Maintainers still cannot enable flows for their own subgroup.
+Before 18.10, only instance admins could enable flows. From 18.10, Owners can enable flows for their group. As of 19.0, flows can also be enabled directly at the **project level** via **Project → Automate → Flows → [flow] → Enable**. You do not need to enable at the top-level group first.
 
-### 20. Disabled flows stay visible (non-executable)
+### 20. `context:project_id` is a numeric ID, not a path
+
+`docs/01-schema-reference.md` describes `context:project_id` as `"Full project path, e.g. group/subgroup/project"`. In practice, the runtime passes the **numeric project ID** (e.g. `"77029787"`). This works fine because all built-in tools (`get_issue`, `list_repository_tree`, etc.) accept both numeric IDs and URL-encoded paths. However, if you construct REST API URLs manually via `gitlab_api_get`, both formats work: `/api/v4/projects/77029787/issues/9` and `/api/v4/projects/group%2Fsubgroup%2Fproject/issues/9`.
+
+**Tip:** Don't assume the format. Write prompts that work with either.
+
+### 21. `list_repository_tree` with `recursive=true` may paginate silently
+
+When using `list_repository_tree(recursive=true)` on a large repo, the tool may return paginated results. Each page consumes an additional tool call turn. On a repo with ~50 files, this added 3 extra tool calls and ~30 seconds of latency beyond the initial parallel batch.
+
+**Impact:** Your flow won't break, but timing estimates based on small repos will be wrong for large ones. Budget extra time in `params.timeout` if using recursive tree on repos with 100+ files.
+
+### 22. The flow runner auto-loads the target project's `AGENTS.md`
+
+The DAP executor automatically discovers and injects `AGENTS.md` from the target project's workspace as system context. If your flow also calls `get_repository_file(file_path="AGENTS.md")`, the agent sees the file twice — once from the runner's system context injection, once from the tool result. This is harmless (the content is identical) but worth knowing: you can skip the `get_repository_file` call for `AGENTS.md` if you only need the agent to follow project conventions, since the runner already provides it.
+
+### 23. Service account name comes from the flow name
+
+When you publish a flow to the AI Catalog, GitLab automatically creates a service account whose name matches the flow name. This service account becomes the git author for any commits the flow creates (visible as `gitAuthorName` in the job log). Choose a clear, descriptive flow name — it will appear in commit history and issue activity.
+
+### 24. Disabled flows stay visible (non-executable)
 
 Disabling a flow moves it to the "Managed" tab but doesn't delete it or make it invisible to group members. "Cannot convert public flow to private after it has been enabled" — once public+enabled, it stays public.
 
 ---
-_Last verified: GitLab 19.0 / 2026-05-21. Tool names change between minor versions — re-verify against [`built_in_tool_definitions.rb`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/lib/ai/catalog/built_in_tool_definitions.rb) before relying on `docs/02-tools-catalog.md`._
+_Last verified: GitLab 19.1 / 2026-05-21. Tool names change between minor versions — re-verify against [`built_in_tool_definitions.rb`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/lib/ai/catalog/built_in_tool_definitions.rb) before relying on `docs/02-tools-catalog.md`._

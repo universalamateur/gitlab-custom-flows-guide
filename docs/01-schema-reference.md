@@ -175,7 +175,7 @@ routers:
 | Key | Content |
 |---|---|
 | `context:goal` | Trigger content (format depends on trigger type — see `docs/04-triggers.md`) |
-| `context:project_id` | Full project path, e.g. `group/subgroup/project` |
+| `context:project_id` | Numeric project ID as a string, e.g. `"77029787"`. All built-in tools accept both numeric IDs and URL-encoded paths. See gotcha #20 in `docs/08-gotchas.md`. |
 | `context:{component}.final_answer` | AgentComponent output |
 | `context:{component}.tool_responses` | OneOff/Deterministic tool result |
 | `context:{component}.execution_result` | `"success"` or `"failed"` |

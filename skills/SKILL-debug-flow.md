@@ -34,6 +34,23 @@ Find the job at: **Project → CI/CD → Pipelines → [the pipeline triggered b
 
 Or via the agent session: **Project → Duo → Agent Sessions → [session] → View job**
 
+#### Reading tool completion counts
+
+The most useful diagnostic signal in the job log is the `[RunController] Tool completed: N` line. Search for `Tool completed` and track the count:
+
+```
+Tool completed: 0    ← initial checkpoint, no tools yet
+Tool completed: 5    ← Phase 1 parallel batch done (5 tools fired)
+Tool completed: 8    ← pagination or additional calls
+Tool completed: 11   ← Phase 2 write tool done
+```
+
+**What to look for:**
+- **Count increases monotonically** → healthy flow, progressing through phases
+- **Count stalls at the same number across multiple checkpoints** → agent is looping (re-calling Phase 1 tools). Fix phase detection.
+- **Count stays at 0** → agent never called any tools. Check IRON RULES and `context:project_id` input.
+- **Count jumps higher than expected** → `list_repository_tree(recursive=true)` pagination on a large repo (see gotcha #21). Not a bug, but increases latency.
+
 ---
 
 ### Step 3 — Fix by failure mode

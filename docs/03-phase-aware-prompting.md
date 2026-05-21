@@ -126,7 +126,11 @@ system: |
 | `"Gather all relevant context"` | Agent calls unpredictable tools, may loop |
 | Multi-agent chain without phase detection on each component | Second agent re-gathers Phase 1 data |
 
-## Verified metrics (v1.10.0 Issue Enhancer)
+## Verified metrics
+
+Timing and tool counts scale with the number of Phase 1 tools and the size of the target repo. Two reference points:
+
+**Issue Enhancer (4 Phase 1 tools, small repo):**
 
 | Metric | Value |
 |---|---|
@@ -135,9 +139,19 @@ system: |
 | Duration | ~35 seconds |
 | Cost | ~1.5 GitLab credits |
 
-## Full working example
+**Implementation Planner (5 Phase 1 tools, ~50-file repo with `recursive=true` tree):**
 
-See `examples/02-issue-enhancer/flow.yml` — this is the reference implementation, tested across 11 iterations to reach the stable phase-aware pattern.
+| Metric | Value |
+|---|---|
+| Tool calls | 11 (5 parallel Phase 1 + pagination + 1 Phase 2) |
+| Duration | ~2 minutes |
+
+> **Note:** `list_repository_tree(recursive=true)` on larger repos triggers pagination, adding extra tool call turns. See gotcha #21 in `docs/08-gotchas.md`. Budget `timeout: 300` for flows that use recursive tree listing.
+
+## Full working examples
+
+- `examples/02-issue-enhancer/flow.yml` — reference 2-phase pattern (4 tools, simple)
+- `examples/05-impl-planner/flow.yml` — 5-tool pattern with error correction and comment ingestion
 
 ---
 _Last verified: GitLab 19.0 / 2026-05-21. Tool names change between minor versions — re-verify against [`built_in_tool_definitions.rb`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/lib/ai/catalog/built_in_tool_definitions.rb) before relying on `docs/02-tools-catalog.md`._
