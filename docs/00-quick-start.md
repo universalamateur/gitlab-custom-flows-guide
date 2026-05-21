@@ -3,9 +3,8 @@
 ## Prerequisites
 
 - GitLab 18.10+ (Dedicated or SaaS)
-- Maintainer or Owner role on the target group
-- A service account (the flow's identity) — or create one: **Settings → Access Tokens → Create project access token** with `api` scope, Maintainer role
-- `duo` CLI installed: `npm install -g @gitlab-org/duo-cli`
+- Maintainer or Owner role on the target group (to upload and enable the flow)
+- A service account enabled on the group — your group Owner sets this up once in **Group → Settings → Service Accounts**
 
 ## Step 1 — Create the flow file
 
@@ -72,37 +71,20 @@ flow:
   entry_point: "my_agent"
 ```
 
-Commit to the **default branch** (agent-config is only read from default branch).
+Commit to the **default branch** (flow config is only read from the default branch).
 
-## Step 2 — Test locally
-
-```bash
-# Set your PAT (must be a real user, not a bot/service account)
-export GL_PAT=glpat-...
-
-# Dry run against a real issue
-duo run \
-  --flow-config .gitlab/duo/flows/my-flow.yml \
-  --flow-config-schema-version v1 \
-  --gitlab-host https://gitlab.com \
-  --project your-group/your-project \
-  -g "3"
-```
-
-Watch for `RoutingError: Tool calls not found` — that means the agent returned text without a tool call. Fix: strengthen the phase-detection instructions (see `docs/03-phase-aware-prompting.md`).
-
-## Step 3 — Upload to AI Catalog
+## Step 2 — Upload to AI Catalog
 
 1. Go to **gitlab.com/explore/ai-catalog/flows** → **New flow**
 2. Paste your YAML starting from `version: "v1"` (skip comment lines above it)
 3. Set visibility: **Private** (recommended during development)
 4. Save → copy the flow ID
 
-## Step 4 — Enable on your group
+## Step 3 — Enable on your group
 
 **Settings → Duo features → Custom flows** → enable the flow for your group (requires Owner role).
 
-## Step 5 — Trigger
+## Step 4 — Trigger
 
 Assign the service account to an issue. The flow fires automatically.
 
@@ -115,7 +97,6 @@ Or via the UI: **Issues → assign** the service account user to the issue.
 | Error | Cause | Fix |
 |---|---|---|
 | `RoutingError: Tool calls not found` | Agent output text without a tool call | Add IRON RULES — see `docs/03-phase-aware-prompting.md` |
-| `403 forbidden to access duo workflow` | PAT belongs to a bot user | Use a real-user PAT (`user.bot == false`) |
 | `agent asked a clarifying question` | Missing `project_id` input or weak rules | Add `context:project_id` input + add rule "NEVER ask questions" |
 | Flow doesn't trigger | Runner tag wrong | Must be `gitlab--duo` (double dash) |
 | Flow uses old version after edit | Config cached from default branch | Push edit to default branch and wait ~5 min for cache |

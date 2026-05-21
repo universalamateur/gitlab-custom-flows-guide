@@ -13,34 +13,14 @@
 
 ## Service account setup
 
-Every custom flow needs a service account — the identity the flow acts as.
-
-### Option A: Project Access Token (simplest for testing)
-
-1. **Settings → Access Tokens → New project access token**
-2. Scopes: `api`
-3. Role: `Maintainer`
-4. Save the token value
-
-**Note:** This is a bot user (`user.bot == true`) — it CANNOT trigger workflows via REST API. Use it only for human triggers (assign/mention via UI).
-
-### Option B: Personal Access Token (required for REST API triggers)
-
-1. Create or use a real human user account
-2. **Profile → Access Tokens → New personal access token**
-3. Scopes: `api`
-4. The user needs Developer+ on the project
-
-This works for both UI triggers and REST API triggers.
-
-### Option C: Group-managed service account + Duo seat (production)
-
-For production pilot use with real users:
+Custom flows run under a group-managed service account — the identity the flow acts as when it makes tool calls. This is a one-time setup by the group Owner.
 
 1. **Group → Settings → Service Accounts → Create service account**
 2. Assign a Duo Pro or Duo Enterprise seat to the account
 3. Add the account as Developer on projects where flows should run
 4. Naming convention: `ai-<flow-name>-<group>`
+
+No token management is needed by flow developers. Flows are triggered via the GitLab UI (assign or mention the service account) and the flow infrastructure handles authentication automatically.
 
 ---
 

@@ -122,7 +122,7 @@ If you get `"Service account is required but was not provided"` when triggering 
 | CI/CD automation | **Pipeline events** (with FF) |
 | Code review on merge | **MR ready** (with FF) |
 
-For all demos on Dedicated instances, use **assign or mention via the UI**. REST API with plain PAT has a known 403 bug on 18.11.x.
+For all demos and production use, trigger via **assign or mention in the GitLab UI** — no token setup required.
 
 ---
 _Last verified: GitLab 19.0 / 2026-05-21. Tool names change between minor versions — re-verify against [`built_in_tool_definitions.rb`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/lib/ai/catalog/built_in_tool_definitions.rb) before relying on `docs/02-tools-catalog.md`._

@@ -56,9 +56,9 @@ Omitting `context:project_id` is the #1 cause of agent confusion — the agent w
 
 ### Testing
 
-- Test locally with `duo run --flow-config <path> -g "<goal>"` before uploading to AI Catalog
 - Upload to AI Catalog by pasting from `version: "v1"` onwards (not the comment header)
-- Trigger on Dedicated instances via assign/mention in the UI — REST API PAT trigger has a 403 bug on 18.11.x
+- Enable on the group, then trigger via assign/mention in the UI
+- View results in the job log: **Project → CI/CD → Pipelines → [triggered pipeline] → View job**
 
 ## Component type decision tree
 
@@ -100,7 +100,7 @@ Does the task require multi-turn reasoning or seeing tool results to decide next
 - Do not chain multiple AgentComponents to replace phase-aware prompting — a single phase-aware agent is more reliable
 - Do not tell the agent to "first do X, then do Y" without explicit phase detection — it will repeat X on every turn
 - Do not promise MCP credential injection works in the current flow runner — it is broken for most patterns (see `docs/06-mcp-integration.md`)
-- Do not deploy to AI Catalog without testing with `duo run` first
+- Do not skip the AI Catalog upload → enable → trigger cycle before declaring a flow ready
 
 ## Repository layout
 

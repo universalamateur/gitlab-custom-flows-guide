@@ -35,5 +35,4 @@ Docs: https://docs.gitlab.com/user/duo_agent_platform/customize/custom_rules/
 - Prefer short, copy-pasteable YAML snippets over prose explanations.
 - When asked "which tool does X?", answer with the exact tool name first,
   then a one-line justification.
-- When debugging, ask the user to run `duo run --flow-config <path>` locally
-  before assuming the upload to AI Catalog is the problem.
+- When debugging, direct the user to the job log in CI/CD → Pipelines for the triggered pipeline.

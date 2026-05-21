@@ -14,7 +14,7 @@ Use this skill when a custom flow is not working — stuck, erroring, or produci
 | Agent asked a clarifying question | Missing `context:project_id` input or missing IRON RULES |
 | Agent calls Phase 1 tools repeatedly | Phase detection not strong enough |
 | Agent calls no tools at all, just outputs text | IRON RULES missing or too weak |
-| `403 forbidden to access duo workflow` | PAT is a bot user — must be `user.bot == false` |
+| `403 forbidden to access duo workflow` | Trigger came via REST API with a bot token — trigger via UI (assign/mention) instead |
 | `Service account is required but was not provided` | 18.11+ Dedicated, need `ai_catalog_item_consumer_id` or use UI trigger |
 | Flow never triggers | Runner tag wrong — must be `gitlab--duo` (double dash) |
 | Flow triggers but uses stale YAML | Config not pushed to default branch, or cache not cleared (5 min) |
@@ -120,20 +120,9 @@ Simply saving the same YAML with the same `prompt_id` may not register as a new 
 
 ---
 
-### Step 5 — Test with Duo CLI before re-uploading
+### Step 5 — Re-upload and re-trigger
 
-```bash
-export GL_PAT=glpat-...
-
-duo run \
-  --flow-config .gitlab/duo/flows/my-flow.yml \
-  --flow-config-schema-version v1 \
-  --gitlab-host https://gitlab.com \
-  --project your-group/your-project \
-  -g "5"
-```
-
-Watch stdout for tool calls, phases, and errors. Fix before uploading to AI Catalog.
+After fixing, re-upload the YAML to AI Catalog (remember to bump `prompt_id`) and trigger again via assign/mention. Watch the job log for tool calls and phase transitions.
 
 ---
 

@@ -24,19 +24,6 @@ trigger (assign) → AgentComponent
 
 ## Trigger
 
-Assign the service account user to an issue.
+Upload to AI Catalog, enable on your group, then assign the service account user to an issue. The flow fires automatically.
 
-## Test with Duo CLI
-
-```bash
-export GL_PAT=glpat-...
-
-duo run \
-  --flow-config examples/01-minimal/flow.yml \
-  --flow-config-schema-version v1 \
-  --gitlab-host https://gitlab.com \
-  --project your-group/your-project \
-  -g "42"
-```
-
-Replace `42` with an actual issue IID in your project.
+See `docs/07-testing.md` for the full upload → enable → trigger path.

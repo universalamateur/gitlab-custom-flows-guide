@@ -24,20 +24,11 @@ trigger (assign) → AgentComponent
 3. **Explicit negative rules in Phase 2** — "MUST NOT call get_issue again" prevents Phase 1 repetition
 4. **Template variables injected in user message** — `{{project_id}}` and `{{issue_iid}}` both labeled explicitly
 
-## Test with Duo CLI
+## Testing
 
-```bash
-export GL_PAT=glpat-...
+Upload to AI Catalog, enable on your group, then assign the service account to an issue with a brief, vague description. Check the job log to confirm Phase 1 parallel calls and Phase 2 update.
 
-duo run \
-  --flow-config examples/02-issue-enhancer/flow.yml \
-  --flow-config-schema-version v1 \
-  --gitlab-host https://gitlab.com \
-  --project your-group/your-project \
-  -g "5"
-```
-
-Replace `5` with an issue IID in your project that has a brief, vague description.
+See `docs/07-testing.md` for the full path.
 
 ## Common failures
 
