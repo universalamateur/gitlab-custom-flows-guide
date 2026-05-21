@@ -1,0 +1,41 @@
+# Minimal CI pipeline for gitlab-custom-flows-guide
+#
+# Jobs:
+#   - secret_detection : GitLab-managed Secret Detection (SAST template)
+#   - markdownlint     : lints all *.md files
+#   - yamllint         : lints all *.yml / *.yaml files
+
+stages:
+  - test
+  - lint
+
+# GitLab-managed Secret Detection (runs in `test` stage by default)
+include:
+  - template: Jobs/Secret-Detection.gitlab-ci.yml
+
+markdownlint:
+  stage: lint
+  image: node:20-alpine
+  before_script:
+    - npm install -g markdownlint-cli@0.41.0
+  script:
+    - markdownlint '**/*.md' --ignore node_modules
+  rules:
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - changes:
+        - "**/*.md"
+
+yamllint:
+  stage: lint
+  image: python:3.12-alpine
+  before_script:
+    - pip install --no-cache-dir yamllint==1.35.1
+  script:
+    - yamllint -d "{extends: default, rules: {line-length: {max: 160}, document-start: disable, truthy: {check-keys: false}}}" .
+  rules:
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - changes:
+        - "**/*.yml"
+        - "**/*.yaml"
