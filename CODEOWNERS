@@ -26,4 +26,3 @@ templates/*.yml                     @fsieverding
 
 # --- CODEOWNERS itself ----------------------------------------------------
 CODEOWNERS                          @fsieverding
-/.gitlab/CODEOWNERS                 @fsieverding

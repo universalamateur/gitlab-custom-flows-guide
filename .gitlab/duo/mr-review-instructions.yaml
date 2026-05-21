@@ -39,7 +39,7 @@ instructions:
         when documenting a current limitation.
 
   - name: "Skills"
-    pattern: "skills/**/*.md"
+    pattern: "skills/**"
     instructions: |
       Skills are user-facing instructions for AI assistants. Review for:
       - Clear "when to invoke" trigger described at the top.
