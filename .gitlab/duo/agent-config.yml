@@ -1,0 +1,15 @@
+# GitLab Duo Agent Platform — executor configuration
+#
+# Schema: https://docs.gitlab.com/user/duo_agent_platform/flows/execution/
+# Four root keys only: image, setup_script, network_policy, cache.
+# Unknown keys are rejected by the schema.
+#
+# This repo is a Markdown + YAML documentation guide (no compiled build).
+# The executor only needs lightweight tooling to lint Markdown and validate YAML.
+
+
+setup_script:
+  - apk add --no-cache git python3 py3-pip
+  - npm install -g markdownlint-cli@0.41.0
+  - pip install --no-cache-dir --break-system-packages 'yamllint==1.35.1' 'pyyaml==6.0.2'
+
