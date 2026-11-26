@@ -1,5 +1,9 @@
 # GitLab Custom Flows Guide
 
+![Project logo](./logo.png)
+
+[Lead repository on GitLab](https://gitlab.com/universalamateur1/gitlab-custom-flows-guide)
+
 Developer guide and AI skill library for building [GitLab Duo Agent Platform custom flows](https://docs.gitlab.com/user/duo_agent_platform/flows/custom/).
 
 ## What this repo is
